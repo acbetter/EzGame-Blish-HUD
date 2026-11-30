@@ -7,7 +7,7 @@ using Flurl.Http.Testing;
 internal static class Program {
     private static void Main() {
         using (var http = new HttpTest()) {
-            var serverTime = new DateTime(2026, 11, 30, 16, 0, 0, DateTimeKind.Utc);
+            var serverTime = new DateTime(2026, 12, 31, 16, 0, 0, DateTimeKind.Utc);
             http.RespondWithJson(new { utcNow = serverTime.ToString("O") });
             if (EzGameTimeClient.GetUtcNow() != serverTime)
                 throw new Exception("Server time must take precedence, including at expiry.");

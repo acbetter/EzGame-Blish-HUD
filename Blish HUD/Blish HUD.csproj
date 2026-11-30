@@ -34,9 +34,9 @@
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(VERSIONED_BUILD)'==''">
-    <AssemblyVersion>1.4.7.0</AssemblyVersion>
-    <FileVersion>1.4.7.0</FileVersion>
-    <InformationalVersion>1.4.7</InformationalVersion>
+    <AssemblyVersion>1.4.8.0</AssemblyVersion>
+    <FileVersion>1.4.8.0</FileVersion>
+    <InformationalVersion>1.4.8</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 
