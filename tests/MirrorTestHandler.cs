@@ -11,6 +11,7 @@ internal sealed class MirrorTestHandler : HttpMessageHandler {
     public const string Index = "/packages/blish/mirrors.json";
     public readonly List<string> Calls = new List<string>();
     public string Manifest = "{\"mirrors\":[\"https://a.test/hud/\",\"https://b.test\"]}";
+    public Func<Uri, Task<HttpResponseMessage>> IndexResponse { get; set; }
     public Func<Uri, CancellationToken, Task<HttpResponseMessage>> Respond;
 
     public MirrorTestHandler(string cache = null) {
@@ -24,7 +25,7 @@ internal sealed class MirrorTestHandler : HttpMessageHandler {
         Uri url = request.RequestUri;
         if (url.Host == "ezgame.cc" || url.Scheme != "https") throw new Exception("Origin contact: " + url);
         Calls.Add(url.AbsoluteUri);
-        if (url.AbsolutePath.EndsWith(Index, StringComparison.Ordinal)) return Reply(Manifest);
+        if (url.AbsolutePath.EndsWith(Index, StringComparison.Ordinal)) return IndexResponse?.Invoke(url) ?? Reply(Manifest);
         return Respond(url, token);
     }
 }

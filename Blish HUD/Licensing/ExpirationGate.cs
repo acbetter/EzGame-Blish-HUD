@@ -9,9 +9,9 @@ namespace Blish_HUD.Licensing {
 
         private const string WebsiteUrl = "https://ezgame.cc/guides/ezgame-blish-hud-pathing-guide";
 
-        // Valid through 2026-12-31; expires 2027-01-01 00:00:00 in China Standard Time.
+        // Valid through 2027-01-31; expires 2027-02-01 00:00:00 in China Standard Time.
         private static readonly DateTime ExpiresAtUtc =
-            new DateTime(2026, 12, 31, 16, 0, 0, DateTimeKind.Utc);
+            new DateTime(2027, 1, 31, 16, 0, 0, DateTimeKind.Utc);
 
         internal static string ValidThroughDateText => ExpiresAtUtc.AddHours(8).AddTicks(-1)
             .ToString("yyyy 年 M 月 d 日", CultureInfo.InvariantCulture);

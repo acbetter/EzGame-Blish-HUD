@@ -6,13 +6,13 @@ using Blish_HUD.Licensing;
 internal static class Program {
     private static void Main() {
         var http = new MirrorTestHandler();
-        var serverTime = new DateTime(2026, 12, 31, 16, 0, 0, DateTimeKind.Utc);
+        var serverTime = new DateTime(2027, 1, 31, 16, 0, 0, DateTimeKind.Utc);
         http.Respond = (url, token) => url.Host == "a.test" ? MirrorTestHandler.Reply("offline", 503)
-            : MirrorTestHandler.Reply("{\"utcNow\":\"2027-01-01T00:00:00+08:00\"}");
+            : MirrorTestHandler.Reply("{\"utcNow\":\"2027-02-01T00:00:00+08:00\"}");
         if (EzGameTimeClient.GetUtcNow() != serverTime || http.Calls.Count != 3 || http.Calls[2] != "https://b.test/api/blish/time")
             throw new Exception("Server time must take precedence, including at expiry.");
         http.Respond = (url, token) => url.Host == "a.test" ? MirrorTestHandler.Reply("{}")
-            : MirrorTestHandler.Reply("{\"utcNow\":\"2026-12-31T16:00:00Z\"}");
+            : MirrorTestHandler.Reply("{\"utcNow\":\"2027-01-31T16:00:00Z\"}");
         if (EzGameTimeClient.GetUtcNow() != serverTime) throw new Exception("Incomplete time must try next mirror.");
         foreach (var body in new[] { "invalid", "{}", "{\"utcNow\":\"bad\"}" }) {
             http.Respond = (url, token) => MirrorTestHandler.Reply(body);

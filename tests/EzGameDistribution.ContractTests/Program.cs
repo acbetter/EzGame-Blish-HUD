@@ -39,6 +39,7 @@ internal static class Program {
         ExpectArtifactUrl($"https://ezgame.cc:8443/packages/blish/artifacts/{sha256}/module.bhm", false, failures);
         ExpectArtifactUrl("not a URL", false, failures);
 
+        await CheckBootstrap();
         await CheckMirrors();
         await CheckSpoiledModuleCache(failures);
 
@@ -49,6 +50,25 @@ internal static class Program {
 
         foreach (string failure in failures) Console.Error.WriteLine(failure);
         return 1;
+    }
+
+    private static async Task CheckBootstrap() {
+        const string cdn = "https://cdn.ezgame.cc";
+        const string origin = "https://origin.ezgame.cc";
+        const string path = "/packages/pathing/repo.json";
+        foreach (bool listAvailable in new[] { true, false }) {
+            var http = new MirrorTestHandler();
+            http.IndexResponse = url => listAvailable && url.Host == "origin.ezgame.cc"
+                ? MirrorTestHandler.Reply("""{"mirrors":["https://cdn.ezgame.cc","https://origin.ezgame.cc"]}""")
+                : MirrorTestHandler.Reply("offline", 503);
+            http.Respond = (url, token) => url.Host == "origin.ezgame.cc"
+                ? MirrorTestHandler.Reply("[]") : MirrorTestHandler.Reply("offline", 503);
+            await BlishMirrors.Current.Json<string[]>(path);
+            var expected = new List<string> { cdn + MirrorTestHandler.Index, origin + MirrorTestHandler.Index };
+            if (!listAvailable) expected.Add(cdn + path);
+            expected.Add(origin + path);
+            if (!http.Calls.SequenceEqual(expected)) throw new Exception("Cold start must survive an unreachable CDN.");
+        }
     }
 
     private static async Task CheckMirrors() {

@@ -27,7 +27,7 @@ namespace Blish_HUD.Licensing {
                 return await BlishMirrors.Current.Read(TimeUrl, bytes => {
                     var response = Newtonsoft.Json.JsonConvert.DeserializeObject<TimeResponse>(System.Text.Encoding.UTF8.GetString(bytes));
                     return response?.UtcNow?.UtcDateTime ?? throw new System.IO.InvalidDataException("Missing mirror time.");
-                }, cancellationToken).ConfigureAwait(false);
+                }, cancellationToken, seconds: 1).ConfigureAwait(false);
             } catch (Exception) {
                 // An unavailable or invalid time response must not prevent startup.
                 return null;

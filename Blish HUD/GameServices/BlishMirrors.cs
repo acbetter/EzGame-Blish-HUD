@@ -16,6 +16,8 @@ namespace Blish_HUD {
     // an artifact; its host is never used as a download destination.
     internal sealed class BlishMirrors {
         internal const string Seed = "https://cdn.ezgame.cc";
+        internal const string Origin = "https://origin.ezgame.cc";
+        private static readonly string[] Seeds = { Seed, Origin };
         private const string ListPath = "/packages/blish/mirrors.json";
         internal static BlishMirrors Current = new BlishMirrors(
             new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false },
@@ -58,15 +60,17 @@ namespace Blish_HUD {
                 if (_bases == null) {
                     try { if (_cache != null && File.Exists(_cache)) _bases = Parse(File.ReadAllText(_cache)); }
                     catch (Exception e) when (e is IOException || e is JsonException || e is UnauthorizedAccessException) { }
-                    if (_bases == null || _bases.Length == 0) _bases = new[] { Seed };
+                    if (_bases == null || _bases.Length == 0) _bases = Seeds;
                 }
                 if (DateTime.UtcNow < _expires) return _bases;
-                foreach (string basis in _bases.Concat(new[] { Seed }).Distinct()) {
+                var failed = new HashSet<string>();
+                foreach (string basis in _bases.Concat(Seeds).Distinct()) {
                     try {
                         string text = Encoding.UTF8.GetString(await Get(basis + ListPath, 2, token).ConfigureAwait(false));
                         var parsed = Parse(text);
-                        if (parsed.Length == 0) continue;
-                        _bases = parsed;
+                        if (parsed.Length == 0) throw new InvalidDataException("Empty mirror list.");
+                        // Don't repeat a failed bootstrap on every request during this refresh interval.
+                        _bases = parsed.OrderBy(host => failed.Contains(host)).ToArray();
                         _expires = DateTime.UtcNow.AddMinutes(5);
                         if (_cache != null) {
                             try {
@@ -75,7 +79,7 @@ namespace Blish_HUD {
                             } catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { }
                         }
                         return _bases;
-                    } catch (Exception e) when (Retryable(e, token)) { }
+                    } catch (Exception e) when (Retryable(e, token)) { failed.Add(basis); }
                 }
                 _expires = DateTime.UtcNow.AddMinutes(1);
                 return _bases;
