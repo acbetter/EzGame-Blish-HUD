@@ -6,6 +6,8 @@
 
 [1.4.9](release-1.4.9.md) 的有效期至北京时间 2027 年 1 月 31 日全天。主程序与 Pathing 1.14.3、Timers 0.4.2 共用 `Blish HUD/GameServices/BlishMirrors.cs`。三个项目分别编译，可单独更新。分发、GW2DAT 素材和校时优先通过 CDN 获取，失败时通过 `origin.ezgame.cc` 直连 CloudCone。首次启动也可从 CloudCone 获取清单。校时最多等待 3 秒。
 
+2026-12-26 已发布 [1.4.9 完整包](https://ezgame.cc/packages/blish/artifacts/4bb9017dfb4882e53eb4157814467b53f0c217f82a7df8ff0eca55702d3437a2/Blish-HUD-EzGame-1.4.9.zip)，对应 `v1.4.9` / `f7b58a3948d43781ece695d1f367141331878f9b`。教程已提供主下载和 CloudCone 备用下载。两个模块通过外层 `publish-blish.ps1` 同批发布到 stable，发布记录 427。模块脚本的登录字段已改为 `account`。主程序仍需手动下载覆盖。
+
 ## 上一版交付
 
 **1.4.8（2026-12-01）** 的运行源码提交为 `580e0111ffc26f1e49152f581056da7480fcdd51`，标签 `v1.4.8`，源码与标签已推送。
