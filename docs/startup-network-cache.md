@@ -2,6 +2,8 @@
 
 2026-10-19 修复。起因是 1.4.4 启动时同步等待 `pkgs.blishhud.com/spoiled.json`，网络异常后约 100 秒才继续。
 
+1.4.9 候选版的分发地址与故障切换见 [1.4.9 记录](release-1.4.9.md)。以下为历史实现。
+
 ## 请求与缓存
 
 程序对 Blish 官方后台服务的请求统一改到 `https://ezgame.cc/packages/blish/`，不再直接请求 `pkgs.blishhud.com`、`versions.blishhud.com` 或 `l.blishhud.com`。

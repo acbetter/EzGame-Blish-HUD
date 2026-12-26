@@ -5,8 +5,11 @@
     <LangVersion>8</LangVersion>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\..\Blish HUD\GameServices\BlishMirrors.cs" Link="BlishMirrors.cs" />
+    <Compile Include="..\MirrorTestHandler.cs" Link="MirrorTestHandler.cs" />
     <Compile Include="..\..\Blish HUD\Licensing\EzGameTimeClient.cs" Link="EzGameTimeClient.cs" />
-    <PackageReference Include="Flurl.Http" Version="2.4.2" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.IO.Compression" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
   </ItemGroup>
 </Project>

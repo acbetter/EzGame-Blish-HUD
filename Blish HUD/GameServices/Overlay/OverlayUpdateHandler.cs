@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -6,7 +6,6 @@ using Blish_HUD.Controls;
 using Blish_HUD.GameServices;
 using Blish_HUD.Overlay.SelfUpdater.Controls;
 using Blish_HUD.Settings;
-using Flurl.Http;
 
 namespace Blish_HUD.Overlay {
     public sealed class OverlayUpdateHandler : ServiceModule<OverlayService> {
@@ -57,7 +56,7 @@ namespace Blish_HUD.Overlay {
         }
 
         private void BeginLoadReleases(string versionsUrl) {
-            versionsUrl.GetJsonAsync<CoreVersionManifest[]>()
+            BlishMirrors.Current.Json<CoreVersionManifest[]>(versionsUrl)
                        .ContinueWith(async coreVersionManifestTask => {
                              if (coreVersionManifestTask.Exception == null) {
                                  HandleLoadingReleases(coreVersionManifestTask.Result);

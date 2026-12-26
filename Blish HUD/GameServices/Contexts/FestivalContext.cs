@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -161,7 +161,7 @@ namespace Blish_HUD.Contexts {
             string cachePath = System.IO.Path.Combine(DirectoryUtil.CachePath, "blish-festivals.json");
 
             try {
-                string[] staticFestivals = await EzGameDistribution.ActiveFestivalsUrl.WithTimeout(5).GetJsonAsync<string[]>();
+                string[] staticFestivals = await BlishMirrors.Current.Json<string[]>(EzGameDistribution.ActiveFestivalsUrl);
 
                 System.IO.File.WriteAllText(cachePath, Newtonsoft.Json.JsonConvert.SerializeObject(staticFestivals));
 

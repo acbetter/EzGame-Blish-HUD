@@ -1,11 +1,10 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using Flurl.Http;
 
 namespace Blish_HUD.Licensing {
     internal static class EzGameTimeClient {
-        private const string TimeUrl = "https://ezgame.cc/api/blish/time";
+        private const string TimeUrl = "/api/blish/time";
         private const int TimeoutMilliseconds = 3000;
 
         public static DateTime GetUtcNow() {
@@ -25,9 +24,10 @@ namespace Blish_HUD.Licensing {
 
         private static async Task<DateTime?> QueryAsync(CancellationToken cancellationToken) {
             try {
-                var response = await TimeUrl.WithTimeout(TimeSpan.FromMilliseconds(TimeoutMilliseconds))
-                    .GetJsonAsync<TimeResponse>(cancellationToken).ConfigureAwait(false);
-                return response?.UtcNow?.UtcDateTime;
+                return await BlishMirrors.Current.Read(TimeUrl, bytes => {
+                    var response = Newtonsoft.Json.JsonConvert.DeserializeObject<TimeResponse>(System.Text.Encoding.UTF8.GetString(bytes));
+                    return response?.UtcNow?.UtcDateTime ?? throw new System.IO.InvalidDataException("Missing mirror time.");
+                }, cancellationToken).ConfigureAwait(false);
             } catch (Exception) {
                 // An unavailable or invalid time response must not prevent startup.
                 return null;

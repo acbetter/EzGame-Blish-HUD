@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -9,7 +9,6 @@ using Blish_HUD.Graphics.UI;
 using Blish_HUD.Modules.Pkgs;
 using Blish_HUD.Modules.UI.Views;
 using Blish_HUD.Settings;
-using Flurl.Http;
 using Humanizer;
 
 namespace Blish_HUD.Modules {
@@ -219,37 +218,29 @@ namespace Blish_HUD.Modules {
 
             if (pkgManifest is PkgManifestV1 pkgv1) {
                 try {
-                    byte[] downloadedModule = await pkgv1.Location.GetBytesAsync();
-
                     string moduleName = $"{pkgManifest.Namespace}_{pkgManifest.Version}.bhm";
+                    string path = BlishMirrors.Artifact(pkgv1.Location, "blish");
+                    byte[] downloadedModule = await BlishMirrors.Current.Read(path, bytes => {
+                        using var dataSha256 = System.Security.Cryptography.SHA256.Create();
+                        string checksum = BitConverter.ToString(dataSha256.ComputeHash(bytes)).Replace("-", string.Empty);
+                        if (!string.Equals(pkgManifest.Hash, checksum, StringComparison.OrdinalIgnoreCase))
+                            throw new InvalidDataException("Checksum failed for module " + moduleName);
+                        return bytes;
+                    }, seconds: 90);
 
-                    using var dataSha256 = System.Security.Cryptography.SHA256.Create();
-                    byte[] rawChecksum = dataSha256.ComputeHash(downloadedModule, 0, downloadedModule.Length);
+                    string fullPath = $@"{GameService.Module.ModulesDirectory}\{moduleName}";
 
-                    string checksum = BitConverter.ToString(rawChecksum).Replace("-", string.Empty);
-
-                    if (string.Equals(pkgManifest.Hash, checksum, StringComparison.InvariantCultureIgnoreCase)) {
-                        Logger.Info($"{moduleName} matched expected checksum '{pkgManifest.Hash}'.");
-
-                        string fullPath = $@"{GameService.Module.ModulesDirectory}\{moduleName}";
-
-                        if (!File.Exists(fullPath)) {
-                            File.WriteAllBytes(fullPath, downloadedModule);
-                        } else {
-                            Logger.Warn($"Module already exists at path '{fullPath}'.");
-                            // TODO: Localize error 'Module already exists at the path {0}.' response
-                            return (null, false, $"Module already exists at the path {fullPath}.");
-                        }
-
-                        Logger.Info($"Module saved to '{fullPath}'.");
-
-                        return (FinalizeInstalledPackage(existingModule, fullPath), true, string.Empty);
+                    if (!File.Exists(fullPath)) {
+                        File.WriteAllBytes(fullPath, downloadedModule);
                     } else {
-                        Logger.Warn($"{moduleName} (with checksum '{checksum}') failed to match expected checksum '{pkgManifest.Hash}'.  The module can not be trusted.  The publisher should be contacted immediately!");
-
-                        // TODO: Revise and localize error for this response.
-                        return (null, false, "Checksum failed for module!");
+                        Logger.Warn($"Module already exists at path '{fullPath}'.");
+                        // TODO: Localize error 'Module already exists at the path {0}.' response
+                        return (null, false, $"Module already exists at the path {fullPath}.");
                     }
+
+                    Logger.Info($"Module saved to '{fullPath}'.");
+
+                    return (FinalizeInstalledPackage(existingModule, fullPath), true, string.Empty);
                 } catch (Exception ex) {
                     Logger.Error(ex, "Failed to install module.");
 

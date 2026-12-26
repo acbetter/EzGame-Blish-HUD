@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Flurl.Http;
+using System.Text;
 using Newtonsoft.Json.Linq;
 
 namespace Blish_HUD.Modules {
@@ -30,9 +30,12 @@ namespace Blish_HUD.Modules {
 
         public async Task RefreshAsync(CancellationToken cancellationToken) {
             try {
-                string json = await EzGameDistribution.SpoiledModulesUrl.WithTimeout(5)
-                    .GetStringAsync(cancellationToken).ConfigureAwait(false);
-                var identifiers = Parse(json);
+                var result = await BlishMirrors.Current.Read(EzGameDistribution.SpoiledModulesUrl, bytes => {
+                    var text = Encoding.UTF8.GetString(bytes);
+                    return (text, parsed: Parse(text));
+                }, cancellationToken).ConfigureAwait(false);
+                string json = result.text;
+                var identifiers = result.parsed;
                 cancellationToken.ThrowIfCancellationRequested();
                 _identifiers = identifiers;
 

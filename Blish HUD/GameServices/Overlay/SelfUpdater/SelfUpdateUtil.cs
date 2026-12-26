@@ -1,11 +1,10 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using Flurl.Http;
 using Humanizer;
 
 namespace Blish_HUD.Overlay.SelfUpdater {
@@ -130,7 +129,8 @@ namespace Blish_HUD.Overlay.SelfUpdater {
                                                ? Strings.GameServices.OverlayService.SelfUpdate_Progress_DownloadingPrereleaseArchive
                                                : Strings.GameServices.OverlayService.SelfUpdate_Progress_DownloadingReleaseArchive,
                                            coreVersionManifest.Version));
-            string unpackDestination = await coreVersionManifest.Url.DownloadFileAsync(Path.GetDirectoryName(Application.ExecutablePath), FILE_UNPACKZIP);
+            string unpackDestination = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), FILE_UNPACKZIP);
+            await BlishMirrors.Current.Download(BlishMirrors.Artifact(coreVersionManifest.Url, "blish"), unpackDestination);
             Logger.Info($"Finished downloading {unpackDestination}.");
 
             // Verify the checksum

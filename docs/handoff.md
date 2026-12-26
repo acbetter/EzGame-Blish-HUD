@@ -1,6 +1,10 @@
 # EzGame Blish HUD 交接
 
-更新日期为 2026-12-01。线上验证结果均指对应发布日期。
+更新日期为 2026-12-26。线上验证结果均指对应发布日期。
+
+## 本地候选版
+
+[1.4.9](release-1.4.9.md) 与 Pathing 1.14.3、Timers 0.4.2 共用 `Blish HUD/GameServices/BlishMirrors.cs`。三个项目分别编译，可单独更新。分发、素材和校时从镜像读取，不回退 EzGame 主站。先部署并验收镜像，再发布客户端。下文保留 1.4.8 的交付记录。
 
 ## 当前交付与有效期
 
@@ -26,7 +30,7 @@
 | 问题模块名单 | `Blish HUD/GameServices/Modules/SpoiledModuleList.cs`，由 `ModuleService.cs` 加载、刷新和取消 |
 | 节日与构建缓存 | `Blish HUD/GameServices/Contexts/FestivalContext.cs`、`CdnInfoContext.cs` |
 
-启动只请求 `https://ezgame.cc/api/blish/time`，最多等待 3 秒。成功使用服务器 UTC；超时、网络错误或无效响应时使用电脑当前 UTC，再判断到期。校时失败不弹错误、不阻止启动，不缓存服务器时间，不请求 UDP/NTP。离线到期判断依赖电脑时间是否准确。
+1.4.8 启动只请求 `https://ezgame.cc/api/blish/time`，最多等待 3 秒。成功使用服务器 UTC；超时、网络错误或无效响应时使用电脑当前 UTC，再判断到期。校时失败不弹错误、不阻止启动，不缓存服务器时间，不请求 UDP/NTP。离线到期判断依赖电脑时间是否准确。
 
 到期时间只在 `ExpirationGate.ExpiresAtUtc` 定义；关于页通过 `ValidThroughDateText` 和中文资源中的 `{0}` 生成日期，到期弹窗也使用同一时间。不要在翻译资源中重新写固定日期。
 

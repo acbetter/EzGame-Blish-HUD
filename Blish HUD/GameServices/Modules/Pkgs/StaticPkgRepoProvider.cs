@@ -1,10 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Threading.Tasks;
-using Flurl.Http;
 using Newtonsoft.Json;
 
 namespace Blish_HUD.Modules.Pkgs {
@@ -48,7 +47,7 @@ namespace Blish_HUD.Modules.Pkgs {
 
         protected virtual async Task<PkgManifest[]> LoadRepo(IProgress<string> progress = null, bool preview = false) {
             progress?.Report(Strings.GameServices.ModulesService.PkgManagement_Progress_GettingModuleList);
-            var manifests = await LoadPkgManifests(Flurl.Url.Combine(this.PkgUrl, preview ? PREVIEWASSET_PACKAGE_NAME : ASSET_PACKAGE_NAME));
+            var manifests = await LoadPkgManifests(this.PkgUrl.TrimEnd('/') + (preview ? PREVIEWASSET_PACKAGE_NAME : ASSET_PACKAGE_NAME));
 
             var allowedManifests = _packageLocationValidator == null
                                        ? manifests.PkgManifests
@@ -74,12 +73,11 @@ namespace Blish_HUD.Modules.Pkgs {
         }
 
         protected async Task<(PkgManifest[] PkgManifests, Exception Exception)> LoadPkgManifests(string pkgUrl) {
-            string cachePath = Path.Combine(DirectoryUtil.CachePath, "blish-" + new Uri(pkgUrl).Segments.Last());
+            string cachePath = Path.Combine(DirectoryUtil.CachePath, "blish-" + Path.GetFileName(pkgUrl));
             try {
-                byte[] compressed = await pkgUrl.WithTimeout(5).GetBytesAsync();
-                var manifests = ParsePkgManifests(compressed);
-                File.WriteAllBytes(cachePath, compressed);
-                return (manifests, null);
+                var result = await BlishMirrors.Current.Read(pkgUrl, bytes => (bytes, manifests: ParsePkgManifests(bytes)));
+                File.WriteAllBytes(cachePath, result.bytes);
+                return (result.manifests, null);
             } catch (Exception ex) {
                 Logger.Warn(ex, $"Failed to load modules from '{pkgUrl}'.");
                 try {

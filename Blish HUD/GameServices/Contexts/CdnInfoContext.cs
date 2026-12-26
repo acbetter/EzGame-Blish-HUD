@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Threading.Tasks;
 using Flurl.Http;
 
@@ -90,9 +90,12 @@ namespace Blish_HUD.Contexts {
                 Logger.Warn(ex, "Failed to read cached Blish build information.");
             }
             try {
-                var result = await EzGameDistribution.BuildInfoUrl.WithTimeout(5).GetJsonAsync<CdnSet>();
-                if (result.Standard.BuildId <= 0 || result.Chinese.BuildId <= 0)
-                    throw new InvalidOperationException("Blish build information is incomplete.");
+                var result = await BlishMirrors.Current.Read(EzGameDistribution.BuildInfoUrl, bytes => {
+                    var info = Newtonsoft.Json.JsonConvert.DeserializeObject<CdnSet>(System.Text.Encoding.UTF8.GetString(bytes));
+                    if (info.Standard.BuildId <= 0 || info.Chinese.BuildId <= 0)
+                        throw new System.IO.InvalidDataException("Blish build information is incomplete.");
+                    return info;
+                });
                 SetCdnInfo(ref _standardCdnInfo, result.Standard);
                 SetCdnInfo(ref _chineseCdnInfo, result.Chinese);
                 System.IO.File.WriteAllText(cachePath, Newtonsoft.Json.JsonConvert.SerializeObject(result));

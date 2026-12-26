@@ -7,9 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="..\..\Blish HUD\GameServices\BlishMirrors.cs" Link="BlishMirrors.cs" />
+    <Compile Include="..\MirrorTestHandler.cs" Link="MirrorTestHandler.cs" />
     <Compile Include="..\..\Blish HUD\GameServices\EzGameDistribution.cs" Link="EzGameDistribution.cs" />
     <Compile Include="..\..\Blish HUD\GameServices\Modules\SpoiledModuleList.cs" Link="SpoiledModuleList.cs" />
-    <PackageReference Include="Flurl.Http" Version="2.4.2" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
   </ItemGroup>
 </Project>

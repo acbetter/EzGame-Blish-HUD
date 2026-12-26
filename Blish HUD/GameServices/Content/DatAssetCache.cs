@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -7,7 +7,6 @@ using System.Threading.Tasks;
 using Blish_HUD.GameServices;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Flurl.Http;
 
 namespace Blish_HUD.Content {
 
@@ -15,7 +14,7 @@ namespace Blish_HUD.Content {
 
         private static readonly Logger Logger = Logger.GetLogger<DatAssetCache>();
 
-        private const string ASSETSERV_HOST = "https://assets.gw2dat.com";
+        private const string ASSETSERV_HOST = "/gw2dat";
 
         private const string ASSETCACHE_PATH = "assets/";
         private const string METADATA_FILE   = "metadata.gz";
@@ -69,7 +68,14 @@ namespace Blish_HUD.Content {
             string metadataCache = Path.Combine(_assetCachePath, METADATA_FILE);
 
             try {
-                byte[] rawMetadata = await $"{ASSETSERV_HOST}/{METADATA_FILE}".GetBytesAsync();
+                byte[] rawMetadata = await BlishMirrors.Current.Read($"{ASSETSERV_HOST}/{METADATA_FILE}", bytes => {
+                    using var gzip = new GZipStream(new MemoryStream(bytes), CompressionMode.Decompress);
+                    using var reader = new BinaryReader(gzip);
+                    if (reader.ReadInt32() <= 0 || reader.ReadInt32() <= 0)
+                        throw new InvalidDataException("Empty texture metadata.");
+                    gzip.CopyTo(Stream.Null);
+                    return bytes;
+                });
 
                 File.WriteAllBytes(metadataCache, rawMetadata);
                 Logger.Debug("Metadata update successful");
@@ -179,7 +185,12 @@ namespace Blish_HUD.Content {
         }
 
         private static async Task<Texture2D> LoadTextureFromServ(string path, int assetId) {
-            byte[] rawAsset = await $"{ASSETSERV_HOST}/{assetId}.png".GetBytesAsync();
+            byte[] rawAsset = await BlishMirrors.Current.Read($"{ASSETSERV_HOST}/{assetId}.png", bytes => {
+                if (bytes.Length < 20 || BitConverter.ToUInt64(bytes, 0) != 0x0A1A0A0D474E5089UL ||
+                    BitConverter.ToUInt32(bytes, bytes.Length - 8) != 0x444E4549U)
+                    throw new InvalidDataException("Incomplete PNG texture.");
+                return bytes;
+            });
 
             // Save to local cache for future requests
             using var fileStream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.Write, 4096, FileOptions.Asynchronous);
